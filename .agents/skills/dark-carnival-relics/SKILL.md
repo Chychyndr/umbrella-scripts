@@ -10,25 +10,29 @@ Use this skill when working on the "Craft every relic" achievement, automatic he
 Sources:
 - [UCzone API v2.0](https://uczone.gitbook.io/api-v2.0) — API.
 - [Relic list and hero pools](https://battlepass.ru/dota2/temnyy-karnaval/balagan-bezumiya/relikvii) — checked on 2026-12-09; community source, requires in-game verification.
-- [Planner](../../../scripts/dark-carnival/relic_achievement.lua) — single list of 21 items and their availability by hero.
+- [Planner](../../../scripts/dark-carnival/relic_achievement.lua) — list of 21 items and their availability by hero.
+- [Integration](../../../scripts/dark-carnival/integrate_relics.py) — builds a local Lua variant from the exact SHA-256-pinned 2.4.2 version.
 
 ## Behavior
 
-A separate toggle, disabled by default. Rotate through Lina → Kez → Dark Seer, skipping unavailable heroes and heroes with no remaining targets; do not select other heroes in achievement mode. Advance the rotation once after an actually completed match. At 21/21, stop the mode and automatic search; do not start a normal match automatically.
+A separate Relic Achievement toggle in Hero Select, disabled by default. Rotate through Lina → Kez → Dark Seer, skipping heroes with no remaining targets; do not select other heroes in achievement mode. Advance the rotation once per actually completed match, using its match ID. At a local count of 21/21, stop automatic hero selection and automatic ready-up. The user must disable external Auto-Search manually; no verified API for controlling it is available.
 
-Count Vambrace separately; Trident is not a target. Do not confuse achievement relics with item_dark_carnival_relic_* souvenirs. Crafting via the recipe is essential; buying a completed item from the shop may not count. A previously confirmed relic may be a component of another target, such as Vambrace for Treads of Ermacor.
+Count Vambrace separately; Trident is not a target. Do not confuse achievement relics with item_dark_carnival_relic_* souvenirs. Crafting via the recipe is essential. A previously confirmed relic may be a component of another target, such as Vambrace for Treads of Ermacor.
 
-Persist progress per account across matches and restarts. Store observed crafts and confirmed achievements separately. Without a reliable confirmation API, let the user manually mark relics; do not count sending a purchase command as success. Do not infer 21/21 solely from inventory.
+Store confirmed and observed progress separately per Steam account in Config. Relics Collected is an editable local estimate that should be compared with the in-game achievement. Automatically record only the appearance of the expected result after a crafting action. Sending a request, buying a completed target item, or finishing a match does not by itself count as success. No reliable achievement confirmation API is currently known.
 
-## Integration into v2.4.2
+Prioritize one outstanding relic and its components; account for price, component quantities, occupied slots, and hero availability. Reject unrelated purchases, sales, and unknown recipes. Check Vambrace alternatives and the Dagon recipe chain. Limit free shop rerolls; allow paid rerolls only when enough gold remains for the relic, at most once per visit. Do not blindly repeat actions after confirmation is lost. Preserve normal mode when the toggle is disabled; the original auto-updater is disabled in the local build to prevent overwriting it.
 
-1. Connect the planner to the shared assets.dc_shared context; add the toggle and confirmed relic list to the Dark Carnival menu. Use the documented API or an existing verified storage mechanism.
-2. In hero_order / try_pick (around 17616 / 17893), use the planner's order only in achievement mode. Do not advance the cursor after a failed pick or a duplicate end-of-match event.
-3. In plan_shop (23373), select one outstanding relic from the actual hero's pool, persist the target, and reserve gold and slots. Supply ITEM_DATA, actual item quantities, and shop offers. Check alternative Vambrace recipes, the Dagon 1–5 → Devil's Will chain, Necronomicon 1–4 → Book of the Dead, recipes with no extra cost, and components with identical names. The planner does not yet model alternative recipes.
-4. Restrict ALL purchase and sale paths, including ready craft, pinned fallback, partial purchases, LTO, automatic item replacement, scrolling, and scroll selection. Reject actions unrelated to the target or consuming reserved components. Do not bypass availability, price, or physical slot checks. Do not sell reserved components. Allow life purchases only under an explicit survival policy.
-5. If no suitable offers are available, choose between a free refresh, a limited paid refresh, and saving gold. Do not spend the reserve or refresh a pinned required card. If the target is impossible, allow a safe target change.
-6. Log the hero, target, reason for a purchase or rejection, gold, components, and confirmation status. Ensure that the original script's automatic updater does not overwrite the local modification.
+## Build and testing
 
-## Testing
+From the repository root, using the original file provided by the user:
 
-Run from the root: lua scripts/dark-carnival/test_relic_achievement.lua (Lua 5.3+). Then test all three heroes in actual test matches, repeated purchases, full inventory, progress persistence, recipe confirmation, and stopping at 21/21. Check normal mode for regressions. Treat the implementation as a prototype until integration and in-game testing are complete.
+```powershell
+uv run --no-project python scripts/dark-carnival/integrate_relics.py ORIGINAL.lua dark_carnival_relics.lua
+lua scripts/dark-carnival/test_relic_achievement.lua
+uv run --no-project python scripts/dark-carnival/test_relic_integration.py ORIGINAL.lua
+```
+
+Tests require Lua 5.3+; the LUA environment variable can specify the interpreter path. Install only one Lua variant (remove the original from scripts). Enable Self-Play, Build Helper, Auto Pick, and Relic Achievement; mark previously credited items in Relics Collected.
+
+As of 2026-12-09, the original and modified Lua files passed syntax checks in Lua 5.4, and the unit and mock API tests passed. Real matches, actual achievement credit, card and recipe names, and the stability of the in-game purchasing logic have yet to be verified. Do not merge the PR as verified before in-game testing.
