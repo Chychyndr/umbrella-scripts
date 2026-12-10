@@ -1,7 +1,7 @@
-# База знаний
+# Knowledge base
 
-Основной источник: https://uczone.gitbook.io/api-v2.0.
+Primary source: https://uczone.gitbook.io/api-v2.0.
 
-Добавляй материалы по мере появления, объединяя их по теме. Указывай ссылку на источник, дату получения и статус проверки. Непроверенные советы помечай явно.
+Add materials as they become available and organize them by topic. Include a source link, the date the material was obtained, and its verification status. Clearly label unverified advice.
 
-Материалы Discord переносятся вручную с учётом правил сервера и разрешений на публикацию. Не добавляй личные переписки, токены и иные конфиденциальные данные. Не копируй официальную документацию целиком без необходимости и разрешения.
+Transfer Discord materials manually, respecting server rules and publication permissions. Do not include private conversations, tokens, or other confidential data. Do not copy official documentation in full without a specific need and permission.

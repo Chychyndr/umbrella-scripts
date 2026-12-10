@@ -1,13 +1,15 @@
 # umbrella-scripts
 
-Коллекция Lua-скриптов для UCzone Umbrella, справочные материалы и результаты разработки.
+A collection of Lua scripts for UCzone Umbrella, reference materials, and development work.
 
-## Структура
+## Structure
 
-- `scripts/<name>/` — самостоятельные скрипты. Для простого скрипта достаточно одного Lua-файла; модули, тесты и README добавляются по необходимости.
-- `knowledge/` — материалы по API, примеры и заметки.
-- `AGENTS.md` — правила разработки.
+- `scripts/<name>/` — standalone scripts. A single Lua file is sufficient for a simple script; add modules, tests, and a README as needed.
+- `knowledge/` — API references, examples, and notes.
+- `AGENTS.md` — development guidelines.
 
-Задачи и ошибки ведутся в GitHub Issues, история изменений — в Git. Готовые версии отдельных скриптов публикуются через Releases с тегами `script-name/v1.0.0`.
+Track tasks and bugs in GitHub Issues and maintain the change history in Git. Publish finished versions of individual scripts through GitHub Releases using tags such as `script-name/v1.0.0`.
 
-Документация: [UCzone API v2.0](https://uczone.gitbook.io/api-v2.0).
+English is the sole language used for this project.
+
+Documentation: [UCzone API v2.0](https://uczone.gitbook.io/api-v2.0).
