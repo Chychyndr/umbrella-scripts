@@ -1,0 +1,16 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Temporary files and local logs
+*.log
+*.tmp
+*.bak
+__pycache__/
+.venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
