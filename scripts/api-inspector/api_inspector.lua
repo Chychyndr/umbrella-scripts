@@ -4,6 +4,7 @@ local enabled = group:Switch("Collect timing and event samples", false)
 local grid = group:Switch("Run one navigation allocation test", false)
 
 local active, finished, grid_armed = false, false, false
+local grid_failed = false
 local updates, samples, created, spawned, destroyed = 0, 0, 0, 0, 0
 local modifier_updates = 0
 local SAMPLE_INTERVAL, SAMPLE_LIMIT = 120, 20
@@ -47,12 +48,14 @@ local function grid_test()
     end
     local ok, map = pcall(GridNav.CreateNpcMap)
     if not ok or not map then
-        log("grid=create_failed")
+        grid_failed = true
+        log("grid=create_failed; restart client before retrying")
         return
     end
     -- No work between successful allocation and cleanup.
     local released = pcall(GridNav.ReleaseNpcMap, map)
-    log(released and "grid=release_returned" or "grid=release_error; do not retry")
+    if not released then grid_failed = true end
+    log(released and "grid=release_returned" or "grid=release_error; restart client before retrying")
 end
 
 function inspector.OnUpdateEx()
@@ -71,7 +74,7 @@ function inspector.OnUpdateEx()
         return
     end
 
-    if requested and grid_armed then
+    if requested and grid_armed and not grid_failed then
         grid_armed = false
         grid_test()
     end
